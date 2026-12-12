@@ -177,8 +177,12 @@ revoke all on <표> from anon, authenticated;          -- 테이블 권한도 �
 grant select, insert, update, delete on <표> to service_role;  -- 서버에만 권한을 준다
 ```
 
-- 프로젝트를 만들 때 「Grant API access to new tables automatically」를 껐다(2026-12-12). 그래서 새 테이블에는 어느 역할에도 권한이 저절로 붙지 않는다고 보고, 서버(`service_role`)의 권한을 위처럼 **직접 준다.** 끈 설정이 정확히 어느 역할까지 영향을 주는지는 확인하지 않았으므로, 테이블을 만든 뒤 Supabase MCP로 실제 권한을 조회해 확인한다.
-- 「Enable RLS on new tables automatically」는 켠다. 위 SQL로도 켜지만, 빠뜨린 테이블이 생겨도 막아 준다.
+- 프로젝트를 만들 때 「Grant API access to new tables automatically」를 껐다(2026-12-12). Supabase MCP로 `pg_default_acl`을 조회해 확인한 결과(2026-12-12), `postgres`가 `public`에 만드는 새 테이블의 기본 권한은 `anon`, `authenticated`, **`service_role` 모두** `Dxtm`(TRUNCATE, REFERENCES, TRIGGER, MAINTAIN)뿐이고 SELECT·INSERT·UPDATE·DELETE는 없다.
+  - 그래서 서버(`service_role`)의 권한을 위처럼 **직접 줘야 한다.** 주지 않으면 secret 키로도 읽고 쓸 수 없다.
+  - `anon`, `authenticated`에 남는 `Dxtm`도 `revoke all`로 함께 회수한다.
+  - 같은 조회에서 `postgres`가 만드는 함수의 기본값은 `postgres`만 실행 권한을 받는 항목이었다. 그러나 Postgres에는 함수 실행 권한을 `PUBLIC`에 주는 기본 동작이 따로 있으므로, 2.4절대로 `PUBLIC`에서 직접 회수한다.
+- 「Enable RLS on new tables automatically」는 켰다. 이벤트 트리거 `ensure_rls`(`rls_auto_enable`)가 켜져 있는 것을 같은 날 Supabase MCP로 확인했다. 위 SQL로도 켜지만, 빠뜨린 테이블이 생겨도 막아 준다.
+- 테이블을 만든 뒤에는 실제 권한(`information_schema.role_table_grants`)과 RLS 상태를 다시 조회해 확인한다.
 - secret 키(`service_role`)는 RLS를 건너뛰므로, 위 권한만 있으면 서버는 그대로 읽고 쓴다.
 - publishable 키(`anon`)나 로그인한 사용자 토큰(`authenticated`)으로 직접 요청하면 권한 오류가 난다(H1).
 
