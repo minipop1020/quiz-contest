@@ -21,8 +21,13 @@ const SYSTEM = `너는 퀴즈 출제를 돕는 도우미다. 사용자가 준 �
 /** 자료로 초안을 받아 온다. 429·5xx는 한 번 다시 시도. 키·모델이 없거나, 25초가 지나거나, HTTP 오류면 throw. */
 export async function requestDrafts(source: string): Promise<AiDraft[]> {
   const key = process.env.OPENROUTER_API_KEY;
-  const model = process.env.OPENROUTER_MODEL;
-  if (!key || !model) throw new Error("OPENROUTER_API_KEY 또는 OPENROUTER_MODEL이 없음");
+  // 쉼표로 여러 모델을 적으면 앞 모델이 막힐 때 오픈라우터가 다음 모델로 넘긴다(models 목록).
+  const models = (process.env.OPENROUTER_MODEL ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  if (!key || models.length === 0) throw new Error("OPENROUTER_API_KEY 또는 OPENROUTER_MODEL이 없음");
+  const target = models.length === 1 ? { model: models[0] } : { models };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -32,7 +37,7 @@ export async function requestDrafts(source: string): Promise<AiDraft[]> {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model,
+          ...target,
           temperature: 0.3,
           messages: [
             { role: "system", content: SYSTEM },
@@ -47,7 +52,8 @@ export async function requestDrafts(source: string): Promise<AiDraft[]> {
       r = await send();
     }
     if (!r.ok) throw new Error(`오픈라우터 HTTP ${r.status}`);
-    const data = (await r.json()) as { choices?: { message?: { content?: unknown } }[] };
+    const data = (await r.json()) as { model?: string; choices?: { message?: { content?: unknown } }[] };
+    console.info("[ai draft] 응답한 모델:", data.model);
     const content = data.choices?.[0]?.message?.content;
     if (typeof content !== "string") throw new Error("오픈라우터 응답에 글이 없음");
     return parseDrafts(content);
