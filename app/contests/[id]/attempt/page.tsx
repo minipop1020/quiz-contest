@@ -59,7 +59,7 @@ export default async function AttemptPage({ params }: PageProps<"/contests/[id]/
           <LeaveTracker attemptId={a.id} initial={a.leave_count} />
         </>
       )}
-      <AttemptForm items={items} />
+      <AttemptForm attemptId={a.id} contestId={id} items={items} submitted={submitted} />
     </>
   );
 }

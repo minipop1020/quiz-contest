@@ -96,6 +96,12 @@ export default async function ContestPage({ params }: PageProps<"/contests/[id]"
         <Link data-testid="leaderboard-link" href={`/contests/${c.id}/leaderboard`}>
           순위표
         </Link>
+        {isOwner && (
+          <>
+            {" · "}
+            <Link href={`/contests/${c.id}/attempts`}>응시 목록</Link>
+          </>
+        )}
       </p>
 
       {player && !player.attempt && <StartAttempt contestId={c.id} reason={player.reason} />}

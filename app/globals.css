@@ -146,3 +146,13 @@ textarea {
 fieldset.card {
   margin: 0;
 }
+
+.board {
+  border-collapse: collapse;
+}
+.board th,
+.board td {
+  border: 1px solid #ddd;
+  padding: 4px 10px;
+  text-align: left;
+}
