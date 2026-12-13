@@ -68,8 +68,11 @@ body {
   gap: 4px;
 }
 
+/* .stack label(세로)보다 우선하게 .stack을 붙인다. 라디오 단추와 글자를 한 줄에 둔다. */
+.stack fieldset label,
 fieldset label {
   flex-direction: row;
+  align-items: center;
 }
 
 input,
