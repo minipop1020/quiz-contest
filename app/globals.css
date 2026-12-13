@@ -39,3 +39,48 @@ body {
   font-size: 0.875rem;
   color: #555;
 }
+
+.card {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  margin-bottom: 8px;
+}
+
+.stack label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+fieldset label {
+  flex-direction: row;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.result {
+  min-height: 1.5em;
+  font-weight: 600;
+}
