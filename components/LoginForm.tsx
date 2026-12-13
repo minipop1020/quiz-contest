@@ -1,15 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "./useFormAction";
 import { signInWithEmail, signInWithGithub } from "@/app/actions/auth";
 import ResultBox from "./ResultBox";
 
 export default function LoginForm({ failed }: { failed: boolean }) {
-  const [result, action, pending] = useActionState(signInWithEmail, null);
+  const { result, onSubmit, pending } = useFormAction(signInWithEmail);
   return (
     <section className="card">
       <h2>로그인</h2>
-      <form action={action} className="stack">
+      <form onSubmit={onSubmit} className="stack">
         <label>
           이메일
           <input data-testid="login-email" name="email" type="email" autoComplete="username" required />

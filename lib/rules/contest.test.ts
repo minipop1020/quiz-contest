@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkContest } from "./contest";
+import { checkContest, contestStatus } from "./contest";
 
 const at = (hms: string) => new Date(`2026-12-15T${hms}+09:00`);
 const ok = { title: "시험 대회", startsAt: at("09:00:00"), endsAt: at("09:06:00"), now: at("09:00:40") };
@@ -34,5 +34,16 @@ describe("checkContest", () => {
     expect(checkContest({ ...ok, title: "   " })).toEqual(expect.any(String));
     expect(checkContest({ ...ok, title: "가".repeat(101) })).toEqual(expect.any(String));
     expect(checkContest({ ...ok, title: "가".repeat(100) })).toBeNull();
+  });
+});
+
+describe("contestStatus", () => {
+  const s = at("09:00:00");
+  const e = at("09:10:00");
+  it("시작 전, 진행 중, 끝남", () => {
+    expect(contestStatus(s, e, at("08:59:59"))).toBe("시작 전");
+    expect(contestStatus(s, e, s)).toBe("진행 중");
+    expect(contestStatus(s, e, at("09:09:59"))).toBe("진행 중");
+    expect(contestStatus(s, e, e)).toBe("끝남");
   });
 });

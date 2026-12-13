@@ -9,3 +9,12 @@ export function checkContest(x: { title: string; startsAt: Date; endsAt: Date; n
   if (len < MIN_DURATION_MS || len > MAX_DURATION_MS) return "대회 길이는 6분 이상 24시간 이하여야 합니다";
   return null;
 }
+
+export type ContestStatus = "시작 전" | "진행 중" | "끝남";
+
+/** 대회 상태: starts_at ≤ 지금 < ends_at 이면 진행 중. */
+export function contestStatus(startsAt: Date, endsAt: Date, now: Date): ContestStatus {
+  if (now.getTime() < startsAt.getTime()) return "시작 전";
+  if (now.getTime() < endsAt.getTime()) return "진행 중";
+  return "끝남";
+}

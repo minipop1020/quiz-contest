@@ -2,13 +2,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
 import LoginForm from "@/components/LoginForm";
+import { fmtKst } from "@/lib/format";
+import { contestStatus } from "@/lib/rules/contest";
+import { db } from "@/lib/server/db";
 import { getMe } from "@/lib/server/session";
 
-// 첫 화면. 대회 목록은 과제 6에서 넣는다.
 export default async function Home({ searchParams }: PageProps<"/">) {
   const me = await getMe();
   if (me && !me.profile) redirect("/onboarding");
   const sp = await searchParams;
+
+  // 대회 목록 전체(쪽 나누기·개수 제한 없음, 시작 시각이 늦은 순)
+  const { data: contests, error } = await db()
+    .from("qz_contests")
+    .select("id, title, starts_at, ends_at")
+    .order("starts_at", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const now = new Date();
 
   return (
     <>
@@ -31,6 +42,25 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </section>
       ) : (
         <LoginForm failed={sp.login === "failed"} />
+      )}
+
+      <h2>대회 목록</h2>
+      {contests.length === 0 ? (
+        <p>아직 대회가 없습니다.</p>
+      ) : (
+        <ul className="contests">
+          {contests.map((c) => (
+            <li key={c.id}>
+              <Link data-testid="contest-link" href={`/contests/${c.id}`}>
+                {c.title}
+              </Link>{" "}
+              <span className="status">{contestStatus(new Date(c.starts_at), new Date(c.ends_at), now)}</span>{" "}
+              <span className="muted">
+                {fmtKst(c.starts_at)} ~ {fmtKst(c.ends_at)}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );

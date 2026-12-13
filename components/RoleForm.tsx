@@ -1,13 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "./useFormAction";
 import { chooseRole } from "@/app/actions/auth";
 import ResultBox from "./ResultBox";
 
 export default function RoleForm({ defaultName }: { defaultName: string }) {
-  const [result, action, pending] = useActionState(chooseRole, null);
+  const { result, onSubmit, pending } = useFormAction(chooseRole);
   return (
-    <form action={action} className="stack">
+    <form onSubmit={onSubmit} className="stack">
       <fieldset>
         <legend>역할(한 번 고르면 바꿀 수 없습니다)</legend>
         <label>
