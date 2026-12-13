@@ -104,3 +104,34 @@ button {
   color: #666;
   font-size: 0.875rem;
 }
+
+.q-body {
+  font-weight: 600;
+  margin: 0;
+}
+
+.q-choices {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.q-correct {
+  font-weight: 600;
+}
+
+.q-notes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.q-notes dd {
+  margin: 0;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+}
