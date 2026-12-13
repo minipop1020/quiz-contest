@@ -4,35 +4,11 @@ import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/ids";
 import { fromDbError, res, type ActionResult } from "@/lib/result";
 import { checkApproval } from "@/lib/rules/approval";
-import { canEditQuestions, readQuestionInput } from "@/lib/rules/question";
+import { readQuestionInput } from "@/lib/rules/question";
 import { db } from "@/lib/server/db";
-import { getMe, type Me } from "@/lib/server/session";
+import { assertOwnerBeforeStart, isResult, requireSetter } from "@/lib/server/guards";
 
 const SOURCE_MAX = 20_000;
-
-/** 1~2단계: 로그인한 출제자인지. 아니면 「막힘」. */
-async function requireSetter(): Promise<Me | ActionResult> {
-  const me = await getMe();
-  if (!me?.profile) return res("막힘", "로그인이 필요합니다");
-  if (me.profile.role !== "setter") return res("막힘", "출제자만 할 수 있습니다");
-  return me;
-}
-
-const isResult = (v: unknown): v is ActionResult => typeof v === "object" && v !== null && "kind" in v;
-
-/** 4~5단계: 그 대회의 출제자이고 시작 전인지. 통과하면 null. (내보내지 않음: "use server" 파일에서 내보내면 누구나 부를 수 있는 액션이 된다) */
-async function assertOwnerBeforeStart(contestId: string, me: Me): Promise<ActionResult | null> {
-  const { data: c, error } = await db()
-    .from("qz_contests")
-    .select("setter_id, starts_at")
-    .eq("id", contestId)
-    .maybeSingle();
-  if (error) return fromDbError(error);
-  if (!c) return res("막힘", "대회가 없습니다");
-  if (c.setter_id !== me.userId) return res("막힘", "이 대회의 출제자만 할 수 있습니다");
-  if (!canEditQuestions(new Date(c.starts_at), new Date())) return res("막힘", "시작한 대회의 문항과 자료는 바꿀 수 없습니다");
-  return null;
-}
 
 /** 문항 ID로 대회 ID와 승인 여부를 찾는다. */
 async function findQuestion(questionId: string) {

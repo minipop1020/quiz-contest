@@ -9,6 +9,9 @@ import { canEditQuestions } from "@/lib/rules/question";
 import { db } from "@/lib/server/db";
 import { getMe } from "@/lib/server/session";
 
+// AI 초안 액션이 이 화면에서 불리므로 넉넉히 둔다(오픈라우터 호출은 25초에서 끊음).
+export const maxDuration = 60;
+
 // 대회 화면. 보는 사람에 따라 다른 영역을 보여 준다(설계 3절). 응시자 영역은 과제 9에서 넣는다.
 export default async function ContestPage({ params }: PageProps<"/contests/[id]">) {
   const { id } = await params;
