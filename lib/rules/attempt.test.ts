@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canStartAttempt, isRevealed } from "./attempt";
+import { canStartAttempt, isRevealed, nextLeave, orderedChoices, remainingMs } from "./attempt";
 
 const at = (hms: string) => new Date(`2026-12-15T${hms}+09:00`);
 const ok = {
@@ -44,5 +44,38 @@ describe("isRevealed", () => {
     const e = at("09:10:00");
     expect(isRevealed(e, new Date(e.getTime() + 299_999))).toBe(false);
     expect(isRevealed(e, new Date(e.getTime() + 300_000))).toBe(true);
+  });
+});
+
+describe("orderedChoices", () => {
+  it("저장된 순서대로 늘어놓되 값은 섞기 전 번호(1~4)다", () => {
+    expect(orderedChoices(["가", "나", "다", "라"], [3, 1, 4, 2])).toEqual([
+      { value: 3, text: "다" },
+      { value: 1, text: "가" },
+      { value: 4, text: "라" },
+      { value: 2, text: "나" },
+    ]);
+  });
+});
+
+describe("nextLeave", () => {
+  it("벗어날 때 한 번만 센다. 돌아온 뒤 다시 벗어나면 또 센다", () => {
+    let s = { away: false };
+    const r1 = nextLeave(s, "away"); // hidden
+    expect(r1.count).toBe(true);
+    const r2 = nextLeave(r1.state, "away"); // 이어서 blur도 옴
+    expect(r2.count).toBe(false);
+    const r3 = nextLeave(r2.state, "back");
+    expect(r3.count).toBe(false);
+    s = r3.state;
+    expect(nextLeave(s, "away").count).toBe(true);
+  });
+});
+
+describe("remainingMs", () => {
+  it("시작 뒤 5분에서 지난 시간을 뺀다. 지나면 0", () => {
+    expect(remainingMs(at("09:05:00"), at("09:06:30"))).toBe(210_000);
+    expect(remainingMs(at("09:05:00"), at("09:10:00"))).toBe(0);
+    expect(remainingMs(at("09:05:00"), at("09:11:00"))).toBe(0);
   });
 });

@@ -135,3 +135,11 @@ textarea {
   width: 100%;
   font: inherit;
 }
+
+.choice {
+  display: block;
+  padding: 0.25rem 0;
+}
+fieldset.card {
+  margin: 0;
+}

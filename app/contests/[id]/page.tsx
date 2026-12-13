@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CardQuestion } from "@/components/DraftCard";
 import SetterPanel from "@/components/SetterPanel";
+import StartAttempt from "@/components/StartAttempt";
 import { fmtKst } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
+import { canStartAttempt } from "@/lib/rules/attempt";
 import { contestStatus } from "@/lib/rules/contest";
 import { canEditQuestions } from "@/lib/rules/question";
 import { db } from "@/lib/server/db";
@@ -12,7 +14,7 @@ import { getMe } from "@/lib/server/session";
 // AI 초안 액션이 이 화면에서 불리므로 넉넉히 둔다(오픈라우터 호출은 25초에서 끊음).
 export const maxDuration = 60;
 
-// 대회 화면. 보는 사람에 따라 다른 영역을 보여 준다(설계 3절). 응시자 영역은 과제 9에서 넣는다.
+// 대회 화면. 보는 사람에 따라 다른 영역을 보여 준다(설계 3절).
 export default async function ContestPage({ params }: PageProps<"/contests/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
@@ -52,6 +54,38 @@ export default async function ContestPage({ params }: PageProps<"/contests/[id]"
     }));
   }
 
+  // 응시자 영역: 내 응시가 있으면 이어 풀기나 내 답안, 없으면 응시 시작 단추.
+  let player: { attempt: { submitted: boolean } | null; reason: string | null } | null = null;
+  if (me?.profile?.role === "player") {
+    const { data: a, error: ae } = await db()
+      .from("qz_attempts")
+      .select("submitted_at")
+      .eq("contest_id", id)
+      .eq("player_id", me.userId)
+      .maybeSingle();
+    if (ae) throw ae;
+    if (a) {
+      player = { attempt: { submitted: a.submitted_at !== null }, reason: null };
+    } else {
+      // 승인된 문항은 개수만 센다(내용은 꺼내지 않음).
+      const { count, error: ce } = await db()
+        .from("qz_questions")
+        .select("id", { count: "exact", head: true })
+        .eq("contest_id", id)
+        .eq("approved", true);
+      if (ce) throw ce;
+      const reason = canStartAttempt({
+        role: "player",
+        startsAt,
+        endsAt: new Date(c.ends_at),
+        approvedCount: count ?? 0,
+        hasAttempt: false,
+        now,
+      });
+      player = { attempt: null, reason };
+    }
+  }
+
   return (
     <>
       <h1>{c.title}</h1>
@@ -63,6 +97,20 @@ export default async function ContestPage({ params }: PageProps<"/contests/[id]"
           순위표
         </Link>
       </p>
+
+      {player && !player.attempt && <StartAttempt contestId={c.id} reason={player.reason} />}
+      {player?.attempt && !player.attempt.submitted && (
+        <p>
+          <Link href={`/contests/${c.id}/attempt`}>이어 풀기</Link>
+        </p>
+      )}
+      {player?.attempt?.submitted && (
+        <p>
+          <Link data-testid="my-answers-link" href={`/contests/${c.id}/my`}>
+            내 답안
+          </Link>
+        </p>
+      )}
 
       {isOwner && canEditQuestions(startsAt, now) && (
         <SetterPanel contestId={c.id} source={c.source_text} questions={questions} />

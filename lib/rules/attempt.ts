@@ -1,4 +1,4 @@
-import { REVEAL_DELAY_MS } from "./time";
+import { REVEAL_DELAY_MS, TIME_LIMIT_MS } from "./time";
 
 /** 응시 시작 검사(설계 4.5). 통과하면 null, 아니면 화면에 보일 이유. */
 export function canStartAttempt(x: {
@@ -21,4 +21,20 @@ export function canStartAttempt(x: {
 /** 정답 공개 여부: 종료 시각 5분 뒤부터. */
 export function isRevealed(endsAt: Date, now: Date): boolean {
   return now.getTime() >= endsAt.getTime() + REVEAL_DELAY_MS;
+}
+
+/** 응시 화면의 선택지: 저장된 순서(choice_order)대로, 값은 섞기 전 번호(R-ATT-8). */
+export function orderedChoices(choices: string[], order: number[]): { value: number; text: string }[] {
+  return order.map((n) => ({ value: n, text: choices[n - 1] }));
+}
+
+/** 화면 이탈: 벗어난 뒤 돌아오기 전까지는 한 번만 센다(설계 4.8). */
+export function nextLeave(state: { away: boolean }, event: "away" | "back"): { state: { away: boolean }; count: boolean } {
+  if (event === "back") return { state: { away: false }, count: false };
+  return { state: { away: true }, count: !state.away };
+}
+
+/** 남은 시간(표시용, 판정에는 쓰지 않음). 지나면 0. */
+export function remainingMs(startedAt: Date, now: Date): number {
+  return Math.max(0, startedAt.getTime() + TIME_LIMIT_MS - now.getTime());
 }
