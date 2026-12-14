@@ -70,6 +70,19 @@ describe("nextLeave", () => {
     s = r3.state;
     expect(nextLeave(s, "away").count).toBe(true);
   });
+
+  it("새로 고침·닫기(pagehide 뒤 hidden)는 다른 탭으로 옮겨 간 것이 아니라 세지 않는다(공고 2.2-8)", () => {
+    const r1 = nextLeave({ away: false }, "unload"); // pagehide
+    expect(r1.count).toBe(false);
+    const r2 = nextLeave(r1.state, "away"); // 이어서 visibilitychange(hidden)
+    expect(r2.count).toBe(false);
+  });
+
+  it("페이지가 다시 보이면(pageshow·visible) 다시 센다", () => {
+    const r1 = nextLeave({ away: false }, "unload");
+    const r2 = nextLeave(r1.state, "back"); // 뒤로 가기 캐시에서 돌아옴
+    expect(nextLeave(r2.state, "away").count).toBe(true);
+  });
 });
 
 describe("remainingMs", () => {

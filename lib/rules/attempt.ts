@@ -28,9 +28,16 @@ export function orderedChoices(choices: string[], order: number[]): { value: num
   return order.map((n) => ({ value: n, text: choices[n - 1] }));
 }
 
-/** 화면 이탈: 벗어난 뒤 돌아오기 전까지는 한 번만 센다(설계 4.8). */
-export function nextLeave(state: { away: boolean }, event: "away" | "back"): { state: { away: boolean }; count: boolean } {
+type LeaveState = { away: boolean; unloading?: boolean };
+
+/**
+ * 화면 이탈: 벗어난 뒤 돌아오기 전까지는 한 번만 센다(설계 4.8).
+ * 새로 고침·닫기(pagehide)는 다른 탭이나 창으로 옮겨 간 것이 아니므로(공고 2.2-8), 그 뒤의 hidden은 세지 않는다.
+ */
+export function nextLeave(state: LeaveState, event: "away" | "back" | "unload"): { state: LeaveState; count: boolean } {
   if (event === "back") return { state: { away: false }, count: false };
+  if (event === "unload") return { state: { away: state.away, unloading: true }, count: false };
+  if (state.unloading) return { state, count: false };
   return { state: { away: true }, count: !state.away };
 }
 
