@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# 교수님이 준 보고서 작성 지침(참고용, 커밋하지 않음)
+report/참고/
