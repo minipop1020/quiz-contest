@@ -139,3 +139,12 @@
 | 리뷰 (나) | 15:34~15:35 | 9584afd | 통과 | 화면 287초 vs 실제 286.7초, 264 vs 263.7, 240 vs 239.0 → 차이 0.3·0.3·1.0초. 브라우저 시계와 DB 시계 차이 약 0초 | 1초 간격 갱신과 올림 때문에 최대 약 1초 |
 
 세션 「배포 앱 Playwright 시험(F·A)」이 Playwright MCP로 실행한 결과(F-1~F-12, A-1~A-17, 리뷰 지적 (가)(나))를 옮겼다. 시험용 대회: `97dd26ff` 본 대회, `a162fabb` 문항 4개, `7a792840` XSS 제목, `63d6aa2d` 새로 고침 확인. 리뷰 (가) 원인: 새로 고침 때 `pagehide` → `visibilitychange(hidden)`을 이탈로 셈. 응시 `4b9b2c29`에서 새로 고침 3번에 DB `leave_count` 0→2.
+
+**리뷰 (가) 고친 뒤 재시험**(배포 `5641c0f`, 대회 「[시험] 배포 시험 새로 고침 재확인」, 응시 `832667bb`)
+
+| # | 한국 시각 | build-sha | 통과/실패 | 증거 |
+|---|---|---|---|---|
+| 재-① 새로 고침 3번 | 16:21:28~43 | `5641c0f` | 통과: `location.reload()` 3번, 매번 `pagehide`→`hidden`이 나지만 서버 액션 요청 0번, 화면 「0번」, DB `leave_count` 0 | Playwright 세션 출력, 캡처 `.playwright-mcp/fix-5641c0f-reload3-leave0.png` |
+| 재-② 다른 탭 1번 | 16:22:16~20 | `5641c0f` | 통과(신호 흉내): Playwright 탭 전환은 hidden을 만들지 않아 `document.hidden=true`+`visibilitychange`를 보낸 뒤 되돌림 → 요청 1번, 화면 0→1, DB `leave_count` 1(원래 세션이 SQL로 다시 읽어 1 확인) | 같은 세션 출력, 캡처 `.playwright-mcp/fix-5641c0f-tab-leave1.png` |
+
+사람이 실제 크롬에서 다른 탭·창으로 갔다 오는 확인은 하지 않았다.
