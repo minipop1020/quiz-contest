@@ -105,3 +105,4 @@
 | R-4 | 2026-12-14 15:01 | `fce9c39` | 통과: 403 `permission denied for function qz_submit_attempt`(첫 실행은 인자가 틀려 404였음, 인자를 함수 정의에 맞춰 다시 실행) | 같은 출력 | |
 | R-5 | 2026-12-14 15:01 | `fce9c39` | 통과: 403 `permission denied for function qz_increment_leave` | 같은 출력 | |
 | R-6 | 2026-12-14 15:01 | `fce9c39` | 대신 확인: 가짜 도메인 가입은 `email_address_invalid`로 거절되어 가입 자체를 못 함. 실제 주소로 확인 메일을 보내지 않으려고 `/auth/v1/settings`를 읽음 → `mailer_autoconfirm: false`(이메일 확인 켬). 만들어진 시험 계정 0개 | 같은 출력 | |
+| H16 | 2026-12-14 15:02 | 로컬 `4bf71a6` 빌드, 배포 `9584afd` | 통과: secret 키 앞 8자, 오픈라우터 키 앞 8자, 시험 비밀번호 5개 모두 `.next/static` 19개 파일·`git log -p --all`·배포 첫 화면 HTML과 JS 9개에서 0건 | 검색 스크립트 출력(이 세션, 값은 출력하지 않음) | |
