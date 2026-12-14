@@ -43,3 +43,7 @@ next-env.d.ts
 
 # 교수님이 준 보고서 작성 지침(참고용, 커밋하지 않음)
 report/참고/
+
+# 보고서 초안과 그림(제출본은 report/2402165_보고서.pdf)
+report/img/
+report/보고서_초안.*
